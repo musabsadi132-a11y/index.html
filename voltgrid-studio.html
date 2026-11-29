@@ -1,0 +1,1887 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>VOLTGRID STUDIO — Final Sunum & Tesisat Analiz Kılavuzu</title>
+  <style>
+    :root {
+      --bg-base: #05070e;
+      --card-bg: rgba(13, 18, 32, 0.89);
+      --card-bg-2: rgba(20, 27, 46, 0.95);
+      --border: rgba(148, 163, 184, 0.16);
+      --amber: #fbbf24;
+      --copper: #f59e0b;
+      --cyan: #38bdf8;
+      --emerald: #34d399;
+      --violet: #a78bfa;
+      --rose: #fb7185;
+      --txt: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background: var(--bg-base);
+      color: var(--txt);
+      overflow-x: hidden;
+    }
+
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -3;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(245, 158, 11, 0.18), transparent 42%),
+        radial-gradient(circle at 88% 14%, rgba(56, 189, 248, 0.16), transparent 44%),
+        radial-gradient(circle at 75% 88%, rgba(167, 139, 250, 0.12), transparent 46%),
+        radial-gradient(circle at 20% 85%, rgba(52, 211, 153, 0.09), transparent 45%),
+        linear-gradient(175deg, #080c18 0%, #05070e 60%, #070a12 100%);
+    }
+
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+      background-size: 36px 36px;
+      mask-image: radial-gradient(circle at 50% 25%, #000 50%, transparent 95%);
+    }
+
+    .page-shell {
+      min-height: 100dvh;
+      padding: calc(14px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(44px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    /* Nizami Üst Araç Çubuğu */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 20px;
+      background: rgba(13, 18, 32, 0.88);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      backdrop-filter: blur(16px);
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 1.25rem;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(56, 189, 248, 0.2));
+      border: 1px solid rgba(251, 191, 36, 0.5);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.18rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .brand h1 span { color: var(--amber); }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .t-btn {
+      padding: 8px 13px;
+      border-radius: 11px;
+      border: 1px solid rgba(56, 189, 248, 0.34);
+      background: rgba(56, 189, 248, 0.11);
+      color: #e0f2fe;
+      font-size: 0.77rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .t-btn:hover {
+      background: rgba(56, 189, 248, 0.22);
+      transform: translateY(-1px);
+    }
+
+    .t-btn.primary {
+      border-color: rgba(251, 191, 36, 0.65);
+      background: linear-gradient(135deg, #d97706, #b45309);
+      color: #fffbeb;
+    }
+
+    /* Sekmeler */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 6px;
+      border-radius: 16px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .nav-tab {
+      padding: 10px 8px;
+      border: none;
+      border-radius: 11px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .nav-tab.active {
+      background: linear-gradient(135deg, #0284c7, #1d4ed8);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(2, 132, 199, 0.3);
+    }
+
+    /* Canlı Etki & Kılavuz Bandı */
+    .live-guide {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 15px;
+      border-radius: 17px;
+      margin-bottom: 12px;
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.13), rgba(56, 189, 248, 0.1));
+      border: 1px solid rgba(251, 191, 36, 0.42);
+    }
+
+    .guide-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      flex: 1 1 540px;
+    }
+
+    .guide-badge {
+      flex: 0 0 auto;
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--amber);
+      background: rgba(251, 191, 36, 0.18);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      margin-top: 1px;
+    }
+
+    .guide-left strong {
+      display: block;
+      font-size: 0.87rem;
+      color: #fef3c7;
+      margin-bottom: 2px;
+    }
+
+    .guide-left span {
+      display: block;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      line-height: 1.45;
+    }
+
+    .guide-target {
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    /* Tanıtım Sihirbazı (Varsayılan Açık) */
+    .wizard-drawer {
+      display: none;
+      margin-bottom: 14px;
+      padding: 16px 18px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(22, 30, 52, 0.98), rgba(12, 17, 30, 0.98));
+      border: 1.5px solid var(--amber);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65);
+    }
+
+    .wizard-drawer.open { display: block; animation: slideIn 0.22s ease; }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .w-steps {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .w-step {
+      flex: 1;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.22);
+    }
+
+    .w-step.active { background: linear-gradient(90deg, var(--amber), var(--cyan)); }
+
+    .w-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--amber);
+      margin-bottom: 4px;
+    }
+
+    .w-title { margin: 0 0 6px; font-size: 1rem; font-weight: 800; }
+    .w-text { margin: 0 0 12px; font-size: 0.86rem; color: #e2e8f0; line-height: 1.52; }
+
+    .w-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .w-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 7px 13px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .w-btn.go { background: var(--amber); color: #111827; }
+    .w-btn.sub { background: rgba(148, 163, 184, 0.18); color: var(--txt); }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 940px) {
+      .main-grid {
+        grid-template-columns: 1fr 1.16fr;
+        align-items: start;
+      }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 14px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+      transition: border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .card.changed {
+      border-color: var(--amber);
+      box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.34), 0 18px 40px rgba(0, 0, 0, 0.62);
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .card-head h2 { margin: 0; font-size: 0.95rem; font-weight: 800; }
+
+    .tag-pill {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--amber);
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    /* Sahne Butonları */
+    .scenes {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 560px) {
+      .scenes { grid-template-columns: 1fr; }
+    }
+
+    .scene-btn {
+      background: var(--card-bg-2);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px;
+      text-align: left;
+      color: var(--txt);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .scene-btn:hover, .scene-btn.active {
+      border-color: var(--amber);
+      background: rgba(245, 158, 11, 0.14);
+    }
+
+    .scene-btn small {
+      display: block;
+      font-size: 0.66rem;
+      font-weight: 800;
+      color: var(--amber);
+      margin-bottom: 2px;
+    }
+
+    .scene-btn strong { display: block; font-size: 0.82rem; }
+    .scene-btn em {
+      display: block;
+      font-style: normal;
+      font-size: 0.69rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .visual-box {
+      border-radius: 15px;
+      overflow: hidden;
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      background: #04060c;
+    }
+
+    .visual-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 9px 12px;
+      background: rgba(8, 12, 22, 0.95);
+      border-top: 1px solid var(--border);
+      font-size: 0.74rem;
+    }
+
+    .visual-footer strong { color: var(--amber); }
+    .visual-footer span { color: var(--muted); }
+
+    /* Form */
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .inp-group { margin-bottom: 10px; }
+
+    .inp-group label {
+      display: block;
+      font-size: 0.73rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .inp-group input, .inp-group select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 11px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(4, 6, 12, 0.88);
+      color: var(--txt);
+      font-size: 0.88rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .inp-group input:focus, .inp-group select:focus {
+      border-color: var(--amber);
+      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.16);
+    }
+
+    .form-btns {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .btn-run {
+      padding: 11px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f59e0b, #0284c7);
+      color: #fff;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-save {
+      padding: 11px;
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      border-radius: 12px;
+      background: rgba(52, 211, 153, 0.14);
+      color: #a7f3d0;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Sonuç Alanı */
+    .res-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .kesit-display {
+      font-size: 2.15rem;
+      font-weight: 900;
+      color: var(--amber);
+      line-height: 1.05;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.71rem;
+      font-weight: 800;
+      background: rgba(52, 211, 153, 0.16);
+      color: var(--emerald);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+
+    .status-badge.bad {
+      background: rgba(251, 113, 133, 0.16);
+      color: var(--rose);
+      border-color: rgba(251, 113, 133, 0.4);
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 560px) {
+      .kpis { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .kpi-card {
+      background: rgba(4, 6, 12, 0.82);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 7px;
+      text-align: center;
+    }
+
+    .kpi-card small { display: block; font-size: 0.67rem; color: var(--muted); }
+    .kpi-card strong { font-size: 0.9rem; font-weight: 800; }
+
+    .sld-card {
+      background: rgba(4, 6, 12, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 11px;
+    }
+
+    .dot-anim { animation: dotRun 1.7s linear infinite; }
+
+    @keyframes dotRun {
+      0% { transform: translateX(0px); opacity: 0.25; }
+      20% { opacity: 1; }
+      80% { opacity: 1; }
+      100% { transform: translateX(182px); opacity: 0.25; }
+    }
+
+    .sld-caption {
+      margin: 8px 0 0;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      line-height: 1.48;
+    }
+
+    /* Tıklanabilir Kesit Butonları Matrisi */
+    .matrix-btns {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(74px, 1fr));
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .k-btn {
+      padding: 8px 5px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(4, 6, 12, 0.82);
+      color: var(--txt);
+      font-size: 0.71rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .k-btn:hover { transform: translateY(-1px); }
+    .k-btn.fit { border-color: rgba(52, 211, 153, 0.35); color: #a7f3d0; }
+    .k-btn.unfit { border-color: rgba(251, 113, 133, 0.35); color: #fda4af; }
+    .k-btn.active-k {
+      border: 2px solid var(--amber);
+      background: rgba(245, 158, 11, 0.2);
+      color: #fef3c7;
+      font-weight: 800;
+    }
+
+    .detail-box {
+      display: block;
+      margin-top: 12px;
+      padding: 12px 13px;
+      border-radius: 14px;
+      background: rgba(20, 27, 46, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      font-size: 0.81rem;
+      line-height: 1.52;
+    }
+
+    /* Dolgun Alt Kartlar */
+    .tool-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 680px) {
+      .tool-row { grid-template-columns: 1fr; }
+    }
+
+    .a-btn {
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(167, 139, 250, 0.38);
+      background: rgba(167, 139, 250, 0.12);
+      color: #ede9fe;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .a-btn:hover { background: rgba(167, 139, 250, 0.24); }
+
+    .mini-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 600px) {
+      .mini-stats { grid-template-columns: 1fr; }
+    }
+
+    .mini-box {
+      padding: 9px 11px;
+      border-radius: 12px;
+      background: rgba(4, 6, 12, 0.76);
+      border: 1px solid var(--border);
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .mini-box strong {
+      display: block;
+      color: var(--amber);
+      font-size: 0.84rem;
+      margin-top: 2px;
+    }
+
+    /* Yük Cetveli */
+    .tbl-scroll {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(4, 6, 12, 0.78);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      min-width: 660px;
+    }
+
+    th, td {
+      padding: 10px;
+      text-align: left;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+    }
+
+    th {
+      background: rgba(20, 27, 46, 0.95);
+      color: var(--amber);
+      font-size: 0.71rem;
+      text-transform: uppercase;
+    }
+
+    tr.line-row { cursor: pointer; }
+    tr.line-row:hover { background: rgba(245, 158, 11, 0.08); }
+    tr.line-row.picked { background: rgba(245, 158, 11, 0.16); }
+
+    .del-x {
+      background: rgba(251, 113, 133, 0.15);
+      border: 1px solid rgba(251, 113, 133, 0.35);
+      color: var(--rose);
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tbl-foot {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 0.79rem;
+      color: var(--muted);
+    }
+
+    .tbl-foot strong { color: var(--txt); }
+
+    .ghost-sm {
+      background: rgba(148, 163, 184, 0.14);
+      border: 1px solid var(--border);
+      color: var(--txt);
+      border-radius: 9px;
+      padding: 6px 11px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .guide-block {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 14px;
+      align-items: flex-start;
+    }
+
+    .g-badge {
+      flex: 0 0 28px;
+      height: 28px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--amber);
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.42);
+    }
+
+    .guide-block h3 { margin: 0 0 3px; font-size: 0.9rem; }
+    .guide-block p { margin: 0; font-size: 0.83rem; color: var(--muted); line-height: 1.48; }
+
+    .formula-card {
+      background: #04060c;
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      border-radius: 13px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.79rem;
+      color: #fde68a;
+      line-height: 1.62;
+      margin-bottom: 14px;
+      overflow-x: auto;
+    }
+
+    .snack {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(18px);
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid var(--amber);
+      color: #fef3c7;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 70;
+    }
+
+    .snack.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-layer"></div>
+  <div class="bg-grid"></div>
+
+  <div class="page-shell">
+    <div class="container">
+      <!-- Nizami Üst Araç Çubuğu -->
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-icon">⚡</div>
+          <div>
+            <h1>VOLTGRID <span>STUDIO</span></h1>
+            <p>Kablo Kesiti, Tesisat Analizi &amp; Sunum Kılavuzu</p>
+          </div>
+        </div>
+        <div class="toolbar-group">
+          <button id="btnTour" class="t-btn primary" type="button">Tanıtım Sihirbazı</button>
+          <button id="btn1585" class="t-btn" type="button">15m / 85m Kıyasla</button>
+          <button id="btnMotor" class="t-btn" type="button">7.5 kW Motor</button>
+          <button id="btnSummary" class="t-btn" type="button">Rapor Özeti</button>
+        </div>
+      </header>
+
+      <!-- Sekme Çubuğu -->
+      <nav class="nav-tabs" aria-label="Sekmeler">
+        <button class="nav-tab active" data-tab="sim" type="button">1. Tesisat &amp; Hesap</button>
+        <button class="nav-tab" data-tab="how" type="button">2. Kılavuz &amp; Kullanım</button>
+        <button class="nav-tab" data-tab="arch" type="button">3. Algoritma &amp; Mimari</button>
+      </nav>
+
+      <!-- Canlı Etki & Değişen Bölge Bandı -->
+      <div class="live-guide">
+        <div class="guide-left">
+          <div id="gBadge" class="guide-badge">KILAVUZ</div>
+          <div>
+            <strong id="gTitle">VOLTGRID STUDIO sunuma ve analize hazır</strong>
+            <span id="gDesc">Bir alanı değiştirdiğinizde veya butona bastığınızda neyin değiştiği, kesit/akım/kayıp üzerindeki etkisi ve hangi kartın güncellendiği burada görünür.</span>
+          </div>
+        </div>
+        <div id="gTarget" class="guide-target">Güncellenen Alan: Sonuç &amp; Şema</div>
+      </div>
+
+      <!-- Tanıtım Sihirbazı (Açılışta Otomatik Açılır) -->
+      <div id="wizardDrawer" class="wizard-drawer open" aria-live="polite">
+        <div id="wSteps" class="w-steps"></div>
+        <div class="w-top">
+          <span id="wCounter">ADIM 1 / 6</span>
+          <span id="wCategory">TANITIM SIHİRBAZI</span>
+        </div>
+        <h3 id="wHeading" class="w-title"></h3>
+        <p id="wBody" class="w-text"></p>
+        <div class="w-actions">
+          <button id="wExit" class="w-btn sub" type="button">Sihirbazı Kapat</button>
+          <div style="display:flex; gap:8px;">
+            <button id="wBack" class="w-btn sub" type="button">← Geri</button>
+            <button id="wForward" class="w-btn go" type="button">İleri →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SEKME 1: TESİSAT & HESAP -->
+      <section id="pane-sim" class="tab-pane active">
+        <div class="main-grid">
+          <!-- Sol Kolon -->
+          <div>
+            <div id="boxScene" class="card">
+              <div class="card-head">
+                <h2>Gerçek Hayattan Tesisat Sahnesi</h2>
+                <span class="tag-pill">3 Senaryo</span>
+              </div>
+
+              <div class="scenes">
+                <button class="scene-btn active" type="button" data-sc="apartment">
+                  <small>KONUT • 3+1 DAİRE</small>
+                  <strong>Daire Panosu</strong>
+                  <em>Kolon, Fırın, Klima</em>
+                </button>
+                <button class="scene-btn" type="button" data-sc="workshop">
+                  <small>ATÖLYE • 400V 3 FAZ</small>
+                  <strong>Trifaze Atölye</strong>
+                  <em>7.5 kW Motor, CNC</em>
+                </button>
+                <button class="scene-btn" type="button" data-sc="villa">
+                  <small>VİLLA &amp; BAHÇE • 65M</small>
+                  <strong>Hidrofor &amp; Bahçe</strong>
+                  <em>Uzak Hat Kayıp Analizi</em>
+                </button>
+              </div>
+
+              <div class="visual-box">
+                <svg id="sceneSvg" viewBox="0 0 640 210" width="100%" height="auto" role="img" aria-label="Tesisat sahne görseli"></svg>
+                <div class="visual-footer">
+                  <strong id="vTitle">3+1 Daire Ana Dağıtım Panosu &amp; Sıva Altı Boru Hattı</strong>
+                  <span id="vSub">230V / 400V • Döşeme &amp; Sigorta Grubu</span>
+                </div>
+              </div>
+            </div>
+
+            <div id="boxForm" class="card">
+              <div class="card-head">
+                <h2>Hat &amp; Ortam Parametreleri</h2>
+                <span class="tag-pill">Anlık Etki</span>
+              </div>
+
+              <div class="inp-group">
+                <label for="fName">Hat Adı / Etiketi</label>
+                <input id="fName" type="text" value="Fırın & Mutfak Hattı" />
+              </div>
+
+              <div class="row-2">
+                <div class="inp-group">
+                  <label for="fPhase">Şebeke Tipi</label>
+                  <select id="fPhase">
+                    <option value="1">1 Faz (230 V)</option>
+                    <option value="3">3 Faz (400 V)</option>
+                  </select>
+                </div>
+                <div class="inp-group">
+                  <label for="fMat">İletken Malzeme</label>
+                  <select id="fMat">
+                    <option value="cu">Bakır (Cu, γ=56)</option>
+                    <option value="al">Alüminyum (Al, γ=35)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="row-2">
+                <div class="inp-group">
+                  <label for="fPower">Yük Gücü (Watt)</label>
+                  <input id="fPower" type="number" value="3800" min="1" step="any" />
+                </div>
+                <div class="inp-group">
+                  <label for="fLen">Hat Uzunluğu (m)</label>
+                  <input id="fLen" type="number" value="22" min="1" step="any" />
+                </div>
+              </div>
+
+              <div class="row-2">
+                <div class="inp-group">
+                  <label for="fInst">Döşeme Yöntemi</label>
+                  <select id="fInst">
+                    <option value="0.85">Boru İçi / Sıva Altı (k=0.85)</option>
+                    <option value="1.00">Açık / Kablo Tavası (k=1.00)</option>
+                    <option value="0.92">Toprak Altı Boru/Kılıf (k=0.92)</option>
+                  </select>
+                </div>
+                <div class="inp-group">
+                  <label for="fTemp">Ortam Sıcaklığı (°C)</label>
+                  <select id="fTemp">
+                    <option value="1.06">20°C (Serin Ortam)</option>
+                    <option value="1.00" selected>30°C (Standart)</option>
+                    <option value="0.91">40°C (Sıcak Ortam)</option>
+                    <option value="0.82">50°C (Motor/Kazan Yanı)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="row-2">
+                <div class="inp-group">
+                  <label for="fCos">Güç Faktörü (cos φ)</label>
+                  <input id="fCos" type="number" value="0.95" min="0.1" max="1" step="0.01" />
+                </div>
+                <div class="inp-group">
+                  <label for="fDrop">Max Kayıp Sınırı (%)</label>
+                  <input id="fDrop" type="number" value="3" min="0.5" max="15" step="0.1" />
+                </div>
+              </div>
+
+              <div class="form-btns">
+                <button id="btnCalcNow" class="btn-run" type="button">Kesiti Hesapla</button>
+                <button id="btnAddLine" class="btn-save" type="button">+ Cetvele Ekle</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sağ Kolon -->
+          <div>
+            <div id="boxResult" class="card">
+              <div class="res-top">
+                <div>
+                  <div style="font-size:0.72rem; color:var(--muted);">Seçili / Önerilen Kesit</div>
+                  <div id="rKesit" class="kesit-display">4 mm²</div>
+                </div>
+                <div style="text-align:right;">
+                  <span id="rBadge" class="status-badge">UYGUN</span>
+                  <div id="rBreaker" style="font-size:0.76rem; color:var(--amber); font-weight:700; margin-top:6px;">Sigorta: 20A</div>
+                </div>
+              </div>
+
+              <div class="kpis">
+                <div class="kpi-card">
+                  <small>Çekilen Akım</small>
+                  <strong id="rI">17.38 A</strong>
+                </div>
+                <div class="kpi-card">
+                  <small>İzinli Kapasite</small>
+                  <strong id="rCap">23.8 A</strong>
+                </div>
+                <div class="kpi-card">
+                  <small>Gerilim Düşümü</small>
+                  <strong id="rDrop">%1.22</strong>
+                </div>
+                <div class="kpi-card">
+                  <small>Yıllık Kayıp</small>
+                  <strong id="rLoss">40 kWh</strong>
+                </div>
+              </div>
+
+              <div class="sld-card">
+                <div style="display:flex; justify-content:space-between; font-size:0.75rem; margin-bottom:6px;">
+                  <strong style="color:var(--amber);" id="sTitle">Fırın &amp; Mutfak Hattı</strong>
+                  <span style="color:var(--cyan);" id="sRule">Akım &amp; Kayıp Dengeli</span>
+                </div>
+
+                <svg viewBox="0 0 460 112" width="100%" height="112" role="img" aria-label="Tek hat şeması">
+                  <defs>
+                    <linearGradient id="wGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#f59e0b" />
+                      <stop offset="100%" stop-color="#38bdf8" />
+                    </linearGradient>
+                  </defs>
+
+                  <rect x="6" y="16" width="98" height="80" rx="12" fill="#070a12" stroke="#f59e0b" stroke-width="1.5" />
+                  <text x="55" y="40" fill="#f8fafc" font-size="10.5" font-weight="700" text-anchor="middle">ANA PANO</text>
+                  <text id="sVolt" x="55" y="59" fill="#fbbf24" font-size="10" font-weight="600" text-anchor="middle">230 V • 1 Faz</text>
+                  <text id="sCb" x="55" y="77" fill="#94a3b8" font-size="9" text-anchor="middle">Sigorta: 20A</text>
+
+                  <line id="sWire" x1="104" y1="56" x2="348" y2="56" stroke="url(#wGrad)" stroke-width="5.5" stroke-linecap="round" />
+                  <circle class="dot-anim" cx="124" cy="56" r="4.5" fill="#fbbf24" />
+
+                  <rect x="148" y="12" width="154" height="24" rx="7" fill="#111827" stroke="rgba(251,191,36,0.45)" />
+                  <text id="sCable" x="225" y="28" fill="#fef3c7" font-size="10.5" font-weight="700" text-anchor="middle">4 mm² Cu Kablo</text>
+                  <text id="sMeta" x="225" y="77" fill="#94a3b8" font-size="9.5" text-anchor="middle">22 m • ΔV: 2.81 V</text>
+
+                  <rect x="348" y="16" width="106" height="80" rx="12" fill="#070a12" stroke="#34d399" stroke-width="1.5" />
+                  <text x="401" y="40" fill="#f8fafc" font-size="10.5" font-weight="700" text-anchor="middle">ALICI YÜK</text>
+                  <text id="sPower" x="401" y="59" fill="#34d399" font-size="10" font-weight="600" text-anchor="middle">3800 W</text>
+                  <text id="sEndV" x="401" y="77" fill="#94a3b8" font-size="9" text-anchor="middle">Uçta: 227.2 V</text>
+                </svg>
+
+                <p id="sNote" class="sld-caption"></p>
+              </div>
+
+              <!-- Tıklanabilir Kesit Butonları -->
+              <div style="margin-top:12px;">
+                <div style="display:flex; justify-content:space-between; font-size:0.73rem; color:var(--muted);">
+                  <span>Kesit Butonuna Bas → Mevcut Hat İçin Uygunluk Kontrolü</span>
+                  <span style="color:var(--amber);">1.5 – 95 mm²</span>
+                </div>
+                <div id="matrixBtns" class="matrix-btns"></div>
+              </div>
+
+              <div id="analysisPanel" class="detail-box"></div>
+            </div>
+
+            <!-- Dolgun Analiz & Saha Özeti Kartı -->
+            <div id="boxTools" class="card">
+              <div class="card-head">
+                <h2>Tesisat Analiz Araçları &amp; Saha Özeti</h2>
+                <span class="tag-pill">Mühendislik</span>
+              </div>
+              <div class="tool-row">
+                <button id="btnCos" class="a-btn" type="button">cos φ → 0.98 Kompanzasyon</button>
+                <button id="btnSc" class="a-btn" type="button">Kısa Devre (6 kA / 0.1s)</button>
+                <button id="btnSel" class="a-btn" type="button">Sigorta &amp; Seçicilik</button>
+              </div>
+
+              <div class="mini-stats">
+                <div class="mini-box">
+                  <span>Hat Sonu Gerilim</span>
+                  <strong id="mEndV">227.2 V</strong>
+                </div>
+                <div class="mini-box">
+                  <span>Hat Direnci (R)</span>
+                  <strong id="mRes">0.43 Ω</strong>
+                </div>
+                <div class="mini-box">
+                  <span>Önerilen En Küçük Uygun Kesit</span>
+                  <strong id="mMinOk">4 mm²</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tesisat Yük Cetveli -->
+        <div id="boxTable" class="card">
+          <div class="card-head">
+            <h2 id="tblHeading">Tesisat Yük &amp; Kablo Cetveli (3+1 Daire Tesisatı)</h2>
+            <span class="tag-pill">Satıra tıkla → yükle</span>
+          </div>
+
+          <div class="tbl-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Hat Adı</th>
+                  <th>Sistem</th>
+                  <th>Güç</th>
+                  <th>Mesafe</th>
+                  <th>Akım</th>
+                  <th>Kesit</th>
+                  <th>Sigorta</th>
+                  <th>Kayıp</th>
+                  <th>İşlem</th>
+                </tr>
+              </thead>
+              <tbody id="tblBody"></tbody>
+            </table>
+          </div>
+
+          <div class="tbl-foot">
+            <div>Toplam Kurulu Güç: <strong id="tKw">0 kW</strong></div>
+            <div>En Kalın Kesit: <strong id="tMaxS">0 mm²</strong></div>
+            <div>En Yüksek Kayıp: <strong id="tMaxD">%0.00</strong></div>
+            <button id="btnResetSc" class="ghost-sm" type="button">Senaryoyu Sıfırla</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SEKME 2: KILAVUZ & KULLANIM -->
+      <section id="pane-how" class="tab-pane">
+        <div class="card">
+          <div class="card-head">
+            <h2>Kılavuz &amp; Sunum Kullanımı</h2>
+            <span class="tag-pill">Adım Adım</span>
+          </div>
+
+          <div class="guide-block">
+            <div class="g-badge">1</div>
+            <div>
+              <h3>Açılışta Tanıtım Sihirbazı ile Başla</h3>
+              <p>Uygulama açıldığında <strong>Tanıtım Sihirbazı</strong> doğrudan aktif gelir; her kartın ne işe yaradığını adım adım gösterir. İstediğin zaman kapatıp üstteki butondan tekrar açabilirsin.</p>
+            </div>
+          </div>
+
+          <div class="guide-block">
+            <div class="g-badge">2</div>
+            <div>
+              <h3>Kesit Butonlarına Basarak Uygunluğu Test Et</h3>
+              <p>Kesit matrisindeki <code>1.5 mm²</code> – <code>95 mm²</code> butonlarından herhangi birine bastığında, o kesitin mevcut hatta <strong>UYGUN</strong> mu yoksa <strong>UYGUN DEĞİL</strong> mi olduğunu ve nedenini gösterir.</p>
+            </div>
+          </div>
+
+          <div class="guide-block">
+            <div class="g-badge">3</div>
+            <div>
+              <h3>Değişen Alanı ve Etkiyi Takip Et</h3>
+              <p>Herhangi bir alanı değiştirdiğinde veya butona bastığında üstteki <strong>Kılavuz Bandı</strong> neyin değiştiğini ve hangi kartın güncellendiğini yazar.</p>
+            </div>
+          </div>
+
+          <div class="guide-block">
+            <div class="g-badge">4</div>
+            <div>
+              <h3>Kompanzasyon, Kısa Devre ve Web Yayını</h3>
+              <p><strong>cos φ → 0.98 Kompanzasyon</strong>, <strong>Kısa Devre (6 kA / 0.1s)</strong> ve <strong>15m / 85m Kıyasla</strong> butonlarıyla test yapabilir; GitHub Pages veya Netlify üzerinden <strong>HTTPS</strong> ile yayınlayıp iPhone'da açabilirsin.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SEKME 3: ALGORİTMA & MİMARİ -->
+      <section id="pane-arch" class="tab-pane">
+        <div class="card">
+          <div class="card-head">
+            <h2>Algoritma &amp; Sistem Mimarisi</h2>
+            <span class="tag-pill">Web • HTTPS • Java</span>
+          </div>
+
+          <p style="font-size:0.84rem; color:#cbd5e1; line-height:1.55; margin-top:0;">
+            Uygulama kurulumsuz ve mobil uyumlu <strong>HTML5, CSS3 ve JavaScript</strong> ile geliştirildi. Yayında <strong>HTTPS</strong> üzerinden güvenli aktarım sağlar; çok kullanıcılı veritabanı veya kurumsal servis katmanında <strong>Java</strong> tabanlı arka uçla genişletilebilir.
+          </p>
+
+          <div class="formula-card">
+            I = P / (k · V · cosφ) &nbsp;&nbsp;[1 Faz: k = 2, 3 Faz: k = √3]<br/>
+            I_izinli = I_tablo(S) · k_döşeme · k_ısı<br/>
+            ΔV = (k · L · I · cosφ) / (γ · S) &nbsp;&nbsp;[γ_Cu = 56, γ_Al = 35]<br/>
+            S_th = (I_sc · √t) / k_termik &nbsp;&nbsp;[Bakır k ≈ 115, Alüminyum k ≈ 76]
+          </div>
+
+          <div class="guide-block">
+            <div class="g-badge">A</div>
+            <div>
+              <h3>Standart Kesit Seçimi ve Manuel Kesit Sorgulama</h3>
+              <p>Algoritma hem düzeltilmiş akım kapasitesi hem gerilim düşümü sınırını sağlayan ilk kesiti seçer; ayrıca kullanıcı dilediği kesit butonuna basarak o kesitin uygunluk durumunu ayrıntılı görebilir.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div id="snack" class="snack" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const cableData = [
+        { s: 1.5,  cu: 15,  al: 11,  w: 3.0 },
+        { s: 2.5,  cu: 21,  al: 16,  w: 4.2 },
+        { s: 4,    cu: 28,  al: 22,  w: 5.5 },
+        { s: 6,    cu: 36,  al: 28,  w: 6.8 },
+        { s: 10,   cu: 50,  al: 39,  w: 8.2 },
+        { s: 16,   cu: 68,  al: 53,  w: 9.8 },
+        { s: 25,   cu: 89,  al: 70,  w: 11.4 },
+        { s: 35,   cu: 110, al: 86,  w: 13.0 },
+        { s: 50,   cu: 134, al: 105, w: 14.5 },
+        { s: 70,   cu: 171, al: 135, w: 16.0 },
+        { s: 95,   cu: 207, al: 164, w: 17.5 }
+      ];
+
+      const stdBreakers = [6, 10, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125, 160, 200];
+
+      const scenarios = {
+        apartment: {
+          name: "3+1 Daire Tesisatı",
+          vTitle: "3+1 Daire Ana Dağıtım Panosu & Sıva Altı Boru Hattı",
+          vSub: "230V / 400V • Sıva Altı Boru • Sigorta Grubu",
+          lines: [
+            { name: "Ana Kolon Hattı", phase: 3, mat: "cu", power: 14500, length: 16, install: "0.85", temp: "1.00", cosPhi: 0.90, maxDrop: 3 },
+            { name: "Fırın & Mutfak Hattı", phase: 1, mat: "cu", power: 3800, length: 22, install: "0.85", temp: "1.00", cosPhi: 0.95, maxDrop: 3 },
+            { name: "Salon Klima Hattı", phase: 1, mat: "cu", power: 2600, length: 18, install: "0.85", temp: "0.91", cosPhi: 0.86, maxDrop: 3 },
+            { name: "Genel Priz & Aydınlatma", phase: 1, mat: "cu", power: 2200, length: 25, install: "0.85", temp: "1.00", cosPhi: 0.95, maxDrop: 3 }
+          ]
+        },
+        workshop: {
+          name: "Trifaze Atölye Tesisatı",
+          vTitle: "Atölye 400V Asenkron Motor & Kablo Tavası Hattı",
+          vSub: "400V 3 Faz • Kablo Tavası • Endüktif Yük",
+          lines: [
+            { name: "Atölye Ana Dağıtım", phase: 3, mat: "cu", power: 26000, length: 20, install: "1.00", temp: "1.00", cosPhi: 0.85, maxDrop: 3 },
+            { name: "7.5 kW Asenkron Motor", phase: 3, mat: "cu", power: 7500, length: 34, install: "1.00", temp: "0.91", cosPhi: 0.82, maxDrop: 3 },
+            { name: "CNC / Tezgah Priz Hattı", phase: 3, mat: "cu", power: 9200, length: 28, install: "0.85", temp: "1.00", cosPhi: 0.88, maxDrop: 3 },
+            { name: "Atölye LED Aydınlatma", phase: 1, mat: "cu", power: 1800, length: 30, install: "1.00", temp: "1.00", cosPhi: 0.95, maxDrop: 3 }
+          ]
+        },
+        villa: {
+          name: "Villa & 65m Hidrofor Tesisatı",
+          vTitle: "Dış Saha Hidrofor Pompası & Toprak Altı Kılıf Hattı",
+          vSub: "65m Uzak Hat • Toprak Altı Boru • Gerilim Düşümü Odaklı",
+          lines: [
+            { name: "Ana Besleme Hattı", phase: 3, mat: "al", power: 18000, length: 30, install: "0.92", temp: "1.00", cosPhi: 0.88, maxDrop: 3 },
+            { name: "65m Hidrofor / Pompa Hattı", phase: 1, mat: "cu", power: 2400, length: 65, install: "0.92", temp: "1.00", cosPhi: 0.84, maxDrop: 3 },
+            { name: "Bahçe Aydınlatma & Priz", phase: 1, mat: "cu", power: 1600, length: 55, install: "0.92", temp: "1.00", cosPhi: 0.92, maxDrop: 3 }
+          ]
+        }
+      };
+
+      let activeSc = "apartment";
+      let rows = scenarios.apartment.lines.map((x) => ({ ...x }));
+      let selIdx = 1;
+      let activeKesitOverride = null; // Kullanıcı bir kesit butonuna basarsa o kesiti inceler
+      let lastCfg = null;
+      let lastRes = null;
+
+      function showSnack(msg) {
+        const el = document.getElementById("snack");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(showSnack._t);
+        showSnack._t = setTimeout(() => el.classList.remove("show"), 2100);
+      }
+
+      function esc(s) {
+        return String(s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function highlightCard(cardId) {
+        document.querySelectorAll(".card").forEach((c) => c.classList.remove("changed"));
+        if (!cardId) return;
+        const el = document.getElementById(cardId);
+        if (el) {
+          el.classList.add("changed");
+          clearTimeout(el._t);
+          el._t = setTimeout(() => el.classList.remove("changed"), 1800);
+        }
+      }
+
+      function updateGuide(badge, title, desc, targetLabel, cardId) {
+        document.getElementById("gBadge").textContent = badge;
+        document.getElementById("gTitle").textContent = title;
+        document.getElementById("gDesc").textContent = desc;
+        document.getElementById("gTarget").textContent = `Güncellenen Alan: ${targetLabel}`;
+        highlightCard(cardId);
+      }
+
+      function setPanel(html) {
+        document.getElementById("analysisPanel").innerHTML = html;
+      }
+
+      function renderVisual(key) {
+        const svg = document.getElementById("sceneSvg");
+        if (key === "workshop") {
+          svg.innerHTML = `
+            <defs><linearGradient id="vgW" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#14110b"/><stop offset="100%" stop-color="#0a1626"/></linearGradient></defs>
+            <rect width="640" height="210" fill="url(#vgW)"/>
+            <rect x="0" y="20" width="640" height="16" fill="#1f2937" stroke="#f59e0b" stroke-opacity="0.4"/>
+            <line x1="0" y1="26" x2="430" y2="26" stroke="#f59e0b" stroke-width="3"/>
+            <line x1="0" y1="32" x2="430" y2="32" stroke="#38bdf8" stroke-width="3"/>
+            <rect x="34" y="52" width="122" height="132" rx="10" fill="#090d16" stroke="#f59e0b" stroke-width="2"/>
+            <rect x="52" y="70" width="24" height="20" rx="3" fill="#d97706"/>
+            <rect x="83" y="70" width="24" height="20" rx="3" fill="#0284c7"/>
+            <rect x="114" y="70" width="24" height="20" rx="3" fill="#10b981"/>
+            <circle cx="64" cy="116" r="6" fill="#34d399"/>
+            <circle cx="88" cy="116" r="6" fill="#fbbf24"/>
+            <text x="95" y="166" fill="#fde68a" font-size="11" font-weight="700" text-anchor="middle">400V MCCB PANO</text>
+            <path d="M156 102 Q280 102 356 124" fill="none" stroke="#fbbf24" stroke-width="5"/>
+            <rect x="356" y="86" width="180" height="90" rx="18" fill="#111827" stroke="#38bdf8" stroke-width="2"/>
+            <line x1="376" y1="100" x2="516" y2="100" stroke="#64748b" stroke-width="3"/>
+            <line x1="376" y1="112" x2="516" y2="112" stroke="#64748b" stroke-width="3"/>
+            <line x1="376" y1="124" x2="516" y2="124" stroke="#64748b" stroke-width="3"/>
+            <line x1="376" y1="136" x2="516" y2="136" stroke="#64748b" stroke-width="3"/>
+            <text x="446" y="164" fill="#e0f2fe" font-size="11" font-weight="700" text-anchor="middle">7.5 kW 3-FAZ MOTOR</text>
+          `;
+        } else if (key === "villa") {
+          svg.innerHTML = `
+            <defs><linearGradient id="vgV" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0b101d"/><stop offset="62%" stop-color="#171513"/><stop offset="63%" stop-color="#091817"/><stop offset="100%" stop-color="#040a0b"/></linearGradient></defs>
+            <rect width="640" height="210" fill="url(#vgV)"/>
+            <polygon points="36,134 96,86 156,134" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+            <rect x="48" y="134" width="96" height="52" fill="#0f172a" stroke="#475569"/>
+            <line x1="144" y1="164" x2="455" y2="164" stroke="#34d399" stroke-width="4" stroke-dasharray="10 6"/>
+            <text x="300" y="152" fill="#6ee7b7" font-size="11" font-weight="700" text-anchor="middle">65m TOPRAK ALTI HAT (ΔV KONTROLLÜ)</text>
+            <rect x="455" y="118" width="136" height="64" rx="12" fill="#0f172a" stroke="#fbbf24" stroke-width="2"/>
+            <circle cx="492" cy="150" r="17" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+            <text x="523" y="108" fill="#fde68a" font-size="11" font-weight="700" text-anchor="middle">HİDROFOR / POMPA</text>
+          `;
+        } else {
+          svg.innerHTML = `
+            <defs><linearGradient id="vgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#14110b"/><stop offset="100%" stop-color="#0c1526"/></linearGradient></defs>
+            <rect width="640" height="210" fill="url(#vgA)"/>
+            <path d="M180 60 H540 V170" fill="none" stroke="#f59e0b" stroke-width="4" stroke-dasharray="12 6"/>
+            <path d="M180 90 H460 V178" fill="none" stroke="#38bdf8" stroke-width="4" stroke-dasharray="12 6"/>
+            <rect x="44" y="26" width="136" height="156" rx="12" fill="#080c14" stroke="#f59e0b" stroke-width="2"/>
+            <text x="112" y="48" fill="#fbbf24" font-size="11" font-weight="800" text-anchor="middle">DAİRE PANOSU</text>
+            <rect x="62" y="62" width="22" height="30" rx="4" fill="#1e293b" stroke="#fbbf24"/>
+            <rect x="89" y="62" width="22" height="30" rx="4" fill="#1e293b" stroke="#38bdf8"/>
+            <rect x="116" y="62" width="22" height="30" rx="4" fill="#1e293b" stroke="#34d399"/>
+            <rect x="62" y="104" width="22" height="30" rx="4" fill="#1e293b" stroke="#fbbf24"/>
+            <rect x="89" y="104" width="22" height="30" rx="4" fill="#1e293b" stroke="#38bdf8"/>
+            <rect x="116" y="104" width="22" height="30" rx="4" fill="#1e293b" stroke="#a78bfa"/>
+            <text x="112" y="166" fill="#94a3b8" font-size="10" text-anchor="middle">MCB / KAÇAK AKIM</text>
+            <rect x="330" y="122" width="128" height="60" rx="12" fill="#080c14" stroke="#38bdf8" stroke-width="1.5"/>
+            <text x="394" y="148" fill="#f8fafc" font-size="11" font-weight="700" text-anchor="middle">KLİMA HATTI</text>
+            <text x="394" y="166" fill="#94a3b8" font-size="10" text-anchor="middle">2600 W • 230V</text>
+            <rect x="476" y="122" width="128" height="60" rx="12" fill="#080c14" stroke="#34d399" stroke-width="1.5"/>
+            <text x="540" y="148" fill="#f8fafc" font-size="11" font-weight="700" text-anchor="middle">FIRIN &amp; PRİZ</text>
+            <text x="540" y="166" fill="#94a3b8" font-size="10" text-anchor="middle">3800 W • 230V</text>
+          `;
+        }
+      }
+
+      function calcLine(cfg) {
+        const phase = Number(cfg.phase);
+        const mat = cfg.mat;
+        const P = Number(cfg.power);
+        const L = Number(cfg.length);
+        const kInst = Number(cfg.install);
+        const kTemp = Number(cfg.temp);
+        const cosPhi = Number(cfg.cosPhi);
+        const maxDropPct = Number(cfg.maxDrop);
+
+        if (!(P > 0 && L > 0 && cosPhi > 0 && cosPhi <= 1 && maxDropPct > 0)) {
+          return { valid: false };
+        }
+
+        const V = phase === 1 ? 230 : 400;
+        const kPhase = phase === 1 ? 2 : Math.sqrt(3);
+        const gamma = mat === "cu" ? 56 : 35;
+        const I = P / (kPhase * V * cosPhi);
+        const maxDV = V * (maxDropPct / 100);
+        const sMinDrop = (kPhase * L * I * cosPhi) / (gamma * maxDV);
+
+        const matrix = cableData.map((row) => {
+          const base = mat === "cu" ? row.cu : row.al;
+          const adjCap = base * kInst * kTemp;
+          const dVRow = (kPhase * L * I * cosPhi) / (gamma * row.s);
+          const pctRow = (dVRow / V) * 100;
+          const capOk = adjCap >= I;
+          const dropOk = pctRow <= maxDropPct;
+          const ok = capOk && dropOk;
+          return { s: row.s, w: row.w, adjCap, dVRow, pctRow, capOk, dropOk, ok };
+        });
+
+        let chosen = null;
+        for (let i = 0; i < matrix.length; i++) {
+          if (matrix[i].ok) {
+            chosen = matrix[i];
+            break;
+          }
+        }
+
+        if (!chosen) return { valid: true, outOfRange: true, I, V, maxDropPct, matrix };
+
+        let cb = 10;
+        for (const b of stdBreakers) {
+          if (b >= I && b <= chosen.adjCap) {
+            cb = b;
+            break;
+          }
+          if (b <= chosen.adjCap) cb = b;
+        }
+
+        const endV = Math.max(0, V - chosen.dVRow);
+        const rOhm = (kPhase * (1 / gamma) * L) / chosen.s;
+        const yearlyKwh = (I * I * rOhm * 4 * 365) / 1000;
+
+        let rule = "Akım & Kayıp Dengeli";
+        if (sMinDrop > 1.5 && L >= 35) rule = "Uzun hat gerilim düşümü belirleyici";
+        else if (I > 20 || kInst < 0.9 || kTemp < 0.95) rule = "Düzeltilmiş akım kapasitesi belirleyici";
+
+        return {
+          valid: true,
+          outOfRange: false,
+          V,
+          I,
+          maxDropPct,
+          adjCap: chosen.adjCap,
+          kesit: chosen.s,
+          wireW: chosen.w,
+          cb,
+          dV: chosen.dVRow,
+          dropPct: chosen.pctRow,
+          endV,
+          rOhm,
+          yearlyKwh,
+          rule,
+          matrix
+        };
+      }
+
+      function readCfg() {
+        return {
+          name: document.getElementById("fName").value.trim() || "Özel Hat",
+          phase: Number(document.getElementById("fPhase").value),
+          mat: document.getElementById("fMat").value,
+          power: Number(document.getElementById("fPower").value),
+          length: Number(document.getElementById("fLen").value),
+          install: document.getElementById("fInst").value,
+          temp: document.getElementById("fTemp").value,
+          cosPhi: Number(document.getElementById("fCos").value),
+          maxDrop: Number(document.getElementById("fDrop").value)
+        };
+      }
+
+      function writeCfg(line) {
+        document.getElementById("fName").value = line.name;
+        document.getElementById("fPhase").value = String(line.phase);
+        document.getElementById("fMat").value = line.mat;
+        document.getElementById("fPower").value = String(line.power);
+        document.getElementById("fLen").value = String(line.length);
+        document.getElementById("fInst").value = String(line.install);
+        document.getElementById("fTemp").value = String(line.temp);
+        document.getElementById("fCos").value = String(line.cosPhi);
+        document.getElementById("fDrop").value = String(line.maxDrop);
+      }
+
+      function renderKesitButtons(res, cfg) {
+        const container = document.getElementById("matrixBtns");
+        container.innerHTML = "";
+        const targetS = activeKesitOverride || res.kesit;
+
+        res.matrix.forEach((m) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const isSelected = m.s === targetS;
+          btn.className = `k-btn ${m.ok ? "fit" : "unfit"} ${isSelected ? "active-k" : ""}`;
+          btn.innerHTML = `<div>${m.s} mm²</div><div>${m.ok ? "UYGUN" : "YETERSİZ"}</div>`;
+
+          btn.addEventListener("click", () => {
+            activeKesitOverride = m.s;
+            renderOutput(cfg, {
+              badge: m.ok ? "KESİT UYGUN" : "KESİT YETERSİZ",
+              title: `${m.s} mm² kesit ${m.ok ? "UYGUN" : "UYGUN DEĞİL"} (${cfg.name})`,
+              desc: m.ok
+                ? `İzinli kapasite (${m.adjCap.toFixed(1)} A) ≥ Akım (${res.I.toFixed(1)} A) ve kayıp (%${m.pctRow.toFixed(2)}) ≤ %${cfg.maxDrop} sınırında.`
+                : `${!m.capOk ? "İzinli kapasite (" + m.adjCap.toFixed(1) + " A) akımdan (" + res.I.toFixed(1) + " A) düşük. " : ""}${!m.dropOk ? "Gerilim düşümü (%"+m.pctRow.toFixed(2)+") max %"+cfg.maxDrop+" sınırını aşıyor." : ""}`,
+              target: `Kesit Seçimi (${m.s} mm²)`
+            }, m);
+            showSnack(`${m.s} mm²: ${m.ok ? "UYGUN" : "UYGUN DEĞİL"}`);
+          });
+
+          container.appendChild(btn);
+        });
+      }
+
+      function diffSummary(oldC, newC, oldR, newR) {
+        if (!oldC || !newC || !oldR || !newR || oldR.outOfRange || newR.outOfRange) return null;
+        const notes = [];
+        if (oldC.power !== newC.power) notes.push(`Güç ${oldC.power}W → ${newC.power}W`);
+        if (oldC.length !== newC.length) notes.push(`Mesafe ${oldC.length}m → ${newC.length}m`);
+        if (oldC.phase !== newC.phase) notes.push(`Faz ${oldC.phase}F → ${newC.phase}F`);
+        if (oldC.mat !== newC.mat) notes.push(`Malzeme ${oldC.mat.toUpperCase()} → ${newC.mat.toUpperCase()}`);
+        if (oldC.install !== newC.install) notes.push(`Döşeme k=${oldC.install} → ${newC.install}`);
+        if (oldC.temp !== newC.temp) notes.push(`Sıcaklık k=${oldC.temp} → ${newC.temp}`);
+        if (oldC.cosPhi !== newC.cosPhi) notes.push(`cos φ ${oldC.cosPhi} → ${newC.cosPhi}`);
+        if (oldC.maxDrop !== newC.maxDrop) notes.push(`Max kayıp %${oldC.maxDrop} → %${newC.maxDrop}`);
+        if (!notes.length) return null;
+
+        return {
+          badge: "DEĞİŞİM ETKİSİ",
+          title: `${newC.name} — ${notes.join(" • ")}`,
+          desc: `Akım: ${newR.I.toFixed(2)} A • Kapasite: ${newR.adjCap.toFixed(1)} A • Kayıp: %${newR.dropPct.toFixed(2)} • Önerilen Kesit: ${newR.kesit} mm² (${newR.cb}A sigorta).`,
+          target: "Sonuç, Tek Hat & Kesit Butonları"
+        };
+      }
+
+      function renderOutput(cfg, overrideGuide, inspectedRow) {
+        const res = calcLine(cfg);
+        if (!res.valid || res.outOfRange) return;
+
+        const mShort = cfg.mat === "cu" ? "Cu" : "Al";
+        const mText = cfg.mat === "cu" ? "bakır" : "alüminyum";
+        const badgeEl = document.getElementById("rBadge");
+
+        const shownKesit = inspectedRow ? inspectedRow.s : res.kesit;
+        const shownCap = inspectedRow ? inspectedRow.adjCap : res.adjCap;
+        const shownDrop = inspectedRow ? inspectedRow.pctRow : res.dropPct;
+        const shownDV = inspectedRow ? inspectedRow.dVRow : res.dV;
+        const shownEndV = Math.max(0, res.V - shownDV);
+        const shownW = inspectedRow ? inspectedRow.w : res.wireW;
+        const isFit = inspectedRow ? inspectedRow.ok : true;
+
+        document.getElementById("rKesit").textContent = `${shownKesit} mm²`;
+        document.getElementById("rBreaker").textContent = `Sigorta: ${res.cb}A (Öneri: ${res.kesit} mm²)`;
+        document.getElementById("rI").textContent = `${res.I.toFixed(2)} A`;
+        document.getElementById("rCap").textContent = `${shownCap.toFixed(1)} A`;
+        document.getElementById("rDrop").textContent = `%${shownDrop.toFixed(2)}`;
+        document.getElementById("rLoss").textContent = `${res.yearlyKwh.toFixed(0)} kWh`;
+
+        badgeEl.textContent = isFit ? "UYGUN" : "UYGUN DEĞİL";
+        badgeEl.className = isFit ? "status-badge" : "status-badge bad";
+
+        document.getElementById("sTitle").textContent = cfg.name;
+        document.getElementById("sRule").textContent = inspectedRow
+          ? (isFit ? `${shownKesit} mm² bu hat için uygun` : `${shownKesit} mm² bu hat için yetersiz`)
+          : res.rule;
+        document.getElementById("sVolt").textContent = `${res.V} V • ${cfg.phase} Faz`;
+        document.getElementById("sCb").textContent = `Sigorta: ${res.cb}A`;
+        document.getElementById("sCable").textContent = `${shownKesit} mm² ${mShort} Kablo`;
+        document.getElementById("sMeta").textContent = `${cfg.length} m • ΔV: ${shownDV.toFixed(2)} V`;
+        document.getElementById("sPower").textContent = `${cfg.power} W`;
+        document.getElementById("sEndV").textContent = `Uçta: ${shownEndV.toFixed(1)} V`;
+        document.getElementById("sWire").setAttribute("stroke-width", String(shownW));
+
+        document.getElementById("sNote").textContent =
+          `${shownKesit} mm² ${mText} kabloda izinli kapasite ${shownCap.toFixed(1)} A (hat akımı ${res.I.toFixed(1)} A), gerilim düşümü %${shownDrop.toFixed(2)} (${shownDV.toFixed(2)} V) ve alıcı uç gerilimi ${shownEndV.toFixed(1)} V olur.`;
+
+        document.getElementById("mEndV").textContent = `${shownEndV.toFixed(1)} V`;
+        document.getElementById("mRes").textContent = `${res.rOhm.toFixed(3)} Ω`;
+        document.getElementById("mMinOk").textContent = `${res.kesit} mm²`;
+
+        renderKesitButtons(res, cfg);
+
+        if (inspectedRow) {
+          const reasons = [];
+          if (!inspectedRow.capOk) reasons.push(`Akım kapasitesi yetersiz (${shownCap.toFixed(1)} A < ${res.I.toFixed(1)} A)`);
+          if (!inspectedRow.dropOk) reasons.push(`Gerilim düşümü sınır dışı (%${shownDrop.toFixed(2)} > %${cfg.maxDrop})`);
+          setPanel(`
+            <strong style="color:${isFit ? "var(--emerald)" : "var(--rose)"};">
+              ${shownKesit} mm² Kesit Kontrolü: ${isFit ? "BU HAT İÇİN UYGUN" : "BU HAT İÇİN UYGUN DEĞİL"}
+            </strong><br/>
+            • İzinli Kapasite: <strong>${shownCap.toFixed(1)} A</strong> (Hat akımı: <strong>${res.I.toFixed(2)} A</strong>)<br/>
+            • Gerilim Düşümü: <strong>%${shownDrop.toFixed(2)}</strong> (Sınır: <strong>%${cfg.maxDrop}</strong>) • Alıcı Ucu: <strong>${shownEndV.toFixed(1)} V</strong><br/>
+            • Değerlendirme: <strong>${isFit ? "Isınma ve gerilim düşümü açısından güvenli çalışır. En küçük uygun kesit " + res.kesit + " mm²'dir." : reasons.join(" ve ") + ". Önerilen kesit: " + res.kesit + " mm²."}</strong>
+          `);
+        }
+
+        if (overrideGuide) {
+          updateGuide(overrideGuide.badge, overrideGuide.title, overrideGuide.desc, overrideGuide.target, "boxResult");
+        } else {
+          const d = diffSummary(lastCfg, cfg, lastRes, res);
+          if (d) updateGuide(d.badge, d.title, d.desc, d.target, "boxResult");
+        }
+
+        lastCfg = { ...cfg };
+        lastRes = res;
+      }
+
+      function renderTable() {
+        const tb = document.getElementById("tblBody");
+        tb.innerHTML = "";
+        let sumW = 0, maxS = 0, maxD = 0;
+
+        document.getElementById("tblHeading").textContent =
+          `Tesisat Yük & Kablo Cetveli (${scenarios[activeSc].name})`;
+
+        rows.forEach((line, idx) => {
+          const r = calcLine(line);
+          sumW += Number(line.power) || 0;
+          if (r.valid && !r.outOfRange) {
+            if (r.kesit > maxS) maxS = r.kesit;
+            if (r.dropPct > maxD) maxD = r.dropPct;
+          }
+
+          const tr = document.createElement("tr");
+          tr.className = "line-row" + (idx === selIdx ? " picked" : "");
+          tr.innerHTML = `
+            <td><strong>${esc(line.name)}</strong></td>
+            <td>${line.phase}F • ${line.mat.toUpperCase()}</td>
+            <td>${line.power} W</td>
+            <td>${line.length} m</td>
+            <td>${r.valid ? r.I.toFixed(1) + " A" : "—"}</td>
+            <td><strong style="color:var(--amber);">${r.outOfRange ? ">95" : r.kesit} mm²</strong></td>
+            <td>${r.outOfRange ? "—" : r.cb + "A"}</td>
+            <td>${r.outOfRange ? "—" : "%" + r.dropPct.toFixed(2)}</td>
+            <td><button class="del-x" type="button" data-rm="${idx}">Sil</button></td>
+          `;
+
+          tr.addEventListener("click", (e) => {
+            if (e.target && e.target.hasAttribute("data-rm")) return;
+            selIdx = idx;
+            activeKesitOverride = null;
+            writeCfg(line);
+            renderTable();
+            renderOutput(line, {
+              badge: "SATIR SEÇİLDİ",
+              title: `"${line.name}" satırı yüklendi`,
+              desc: `${line.phase} Faz, ${line.power} W, ${line.length} m hattı aktif edildi (${r.kesit} mm², ${r.cb}A).`,
+              target: "Form, Sonuç & Cetvel"
+            });
+            showSnack(`"${line.name}" yüklendi`);
+          });
+
+          tr.querySelector("[data-rm]").addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (rows.length <= 1) {
+              showSnack("Cetvelde en az bir hat kalmalı");
+              return;
+            }
+            const name = rows[idx].name;
+            rows.splice(idx, 1);
+            if (selIdx >= rows.length) selIdx = rows.length - 1;
+            renderTable();
+            updateGuide("SATIR SİLİNDİ", `"${name}" cetvelden silindi`, `Toplam ${rows.length} hat kaldı.`, "Yük Cetveli", "boxTable");
+            showSnack("Hat silindi");
+          });
+
+          tb.appendChild(tr);
+        });
+
+        document.getElementById("tKw").textContent = `${(sumW / 1000).toFixed(2)} kW`;
+        document.getElementById("tMaxS").textContent = `${maxS} mm²`;
+        document.getElementById("tMaxD").textContent = `%${maxD.toFixed(2)}`;
+      }
+
+      function openTab(name) {
+        document.querySelectorAll(".nav-tab").forEach((b) => b.classList.toggle("active", b.getAttribute("data-tab") === name));
+        document.querySelectorAll(".tab-pane").forEach((p) => p.classList.toggle("active", p.id === "pane-" + name));
+      }
+
+      document.querySelectorAll(".nav-tab").forEach((b) => {
+        b.addEventListener("click", () => {
+          const t = b.getAttribute("data-tab");
+          openTab(t);
+          updateGuide("SEKME DEĞİŞTİ", `"${b.textContent}" açıldı`, "İlgili bölüm görüntülendi.", b.textContent, null);
+        });
+      });
+
+      function loadScenario(key, customNote) {
+        activeSc = key;
+        activeKesitOverride = null;
+        document.querySelectorAll(".scene-btn").forEach((b) => b.classList.toggle("active", b.getAttribute("data-sc") === key));
+        const sc = scenarios[key];
+        document.getElementById("vTitle").textContent = sc.vTitle;
+        document.getElementById("vSub").textContent = sc.vSub;
+        renderVisual(key);
+        rows = sc.lines.map((x) => ({ ...x }));
+        selIdx = 0;
+        writeCfg(rows[0]);
+        renderTable();
+        renderOutput(rows[0], {
+          badge: "SAHNE YÜKLENDİ",
+          title: `${sc.name} senaryosu aktif`,
+          desc: customNote || `Sahne şeması, yük cetveli ve ilk hat (${rows[0].name}) güncellendi.`,
+          target: "Sahne, Cetvel & Sonuç"
+        });
+        highlightCard("boxScene");
+      }
+
+      document.querySelectorAll(".scene-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          loadScenario(b.getAttribute("data-sc"));
+          showSnack(`${scenarios[activeSc].name} açıldı`);
+        });
+      });
+
+      document.getElementById("btnCalcNow").addEventListener("click", () => {
+        activeKesitOverride = null;
+        const c = readCfg();
+        const r = calcLine(c);
+        renderOutput(c, {
+          badge: "HESAPLANDI",
+          title: `${c.name} yeniden hesaplandı`,
+          desc: `Akım ${r.I.toFixed(2)} A, kapasite ${r.adjCap.toFixed(1)} A, kayıp %${r.dropPct.toFixed(2)} → ${r.kesit} mm² ve ${r.cb}A sigorta.`,
+          target: "Sonuç Kartı & Tek Hat"
+        });
+        showSnack("Kesit hesaplandı");
+      });
+
+      document.getElementById("btnAddLine").addEventListener("click", () => {
+        const c = readCfg();
+        const r = calcLine(c);
+        if (!r.valid || r.outOfRange) {
+          showSnack("Geçerli hat değerleri girin");
+          return;
+        }
+        rows.push(c);
+        selIdx = rows.length - 1;
+        renderTable();
+        renderOutput(c, {
+          badge: "CETVELE EKLENDİ",
+          title: `"${c.name}" yük cetveline eklendi`,
+          desc: `${c.power} W / ${c.length} m hat ${r.kesit} mm² ve ${r.cb}A olarak eklendi.`,
+          target: "Yük Cetveli & Sonuç"
+        });
+        highlightCard("boxTable");
+        showSnack("Cetvele eklendi");
+      });
+
+      document.getElementById("btnResetSc").addEventListener("click", () => {
+        loadScenario(activeSc, `${scenarios[activeSc].name} varsayılan satırlara sıfırlandı.`);
+        showSnack("Senaryo sıfırlandı");
+      });
+
+      ["fName", "fPhase", "fMat", "fPower", "fLen", "fInst", "fTemp", "fCos", "fDrop"].forEach((id) => {
+        const el = document.getElementById(id);
+        el.addEventListener("input", () => {
+          activeKesitOverride = null;
+          renderOutput(readCfg(), null);
+        });
+        el.addEventListener("change", () => {
+          activeKesitOverride = null;
+          renderOutput(readCfg(), null);
+        });
+      });
+
+      document.getElementById("btn1585").addEventListener("click", () => {
+        openTab("sim");
+        const c = readCfg();
+        const s15 = calcLine({ ...c, length: 15 });
+        const s85 = calcLine({ ...c, length: 85 });
+        if (!s15.valid || s15.outOfRange || s85.outOfRange) return;
+        setPanel(`
+          <strong style="color:var(--amber);">15 m vs. 85 m Kıyaslama (${c.power} W):</strong><br/>
+          • <strong>15 m Kısa Hat:</strong> ${s15.kesit} mm² • Kayıp %${s15.dropPct.toFixed(2)} (Uçta ${s15.endV.toFixed(1)} V)<br/>
+          • <strong>85 m Uzun Hat:</strong> ${s85.kesit} mm² • Kayıp %${s85.dropPct.toFixed(2)} (Uçta ${s85.endV.toFixed(1)} V)
+        `);
+        updateGuide("15M / 85M KIYAS", `Mesafe 15m → 85m değiştiğinde kayıp %${s15.dropPct.toFixed(2)} → %${s85.dropPct.toFixed(2)} oldu`, `Kesit ${s15.kesit} mm²'den ${s85.kesit} mm²'ye çıkarak gerilim düşümünü sınırladı.`, "Analiz Kutusu", "boxResult");
+        showSnack("15m / 85m kıyaslandı");
+      });
+
+      document.getElementById("btnMotor").addEventListener("click", () => {
+        openTab("sim");
+        loadScenario("workshop", "Trifaze Atölye sahnesine geçildi ve 7.5 kW asenkron motor hattı (400V, 34m) yüklendi.");
+        const m = scenarios.workshop.lines[1];
+        selIdx = 1;
+        writeCfg(m);
+        renderTable();
+        renderOutput(m, {
+          badge: "7.5 KW MOTOR",
+          title: "7.5 kW Trifaze Motor Hattı Seçildi",
+          desc: "400V üç faz beslemede motor akımı, güç faktörü ve kablo tavası katsayısına göre kesit ve sigorta güncellendi.",
+          target: "Sahne, Form, Sonuç & Cetvel"
+        });
+        showSnack("7.5 kW Motor yüklendi");
+      });
+
+      document.getElementById("btnSummary").addEventListener("click", () => {
+        openTab("sim");
+        const c = readCfg();
+        const r = calcLine(c);
+        if (!r.valid || r.outOfRange) return;
+        setPanel(`
+          <strong style="color:var(--cyan);">Tesisat Rapor Özeti (${scenarios[activeSc].name}):</strong><br/>
+          • Aktif Hat: <strong>${esc(c.name)}</strong> (${r.V}V, ${c.power}W, ${c.length}m) → <strong>${r.kesit} mm²</strong> / <strong>${r.cb}A</strong><br/>
+          • Cetveldeki Toplam Hat: <strong>${rows.length} hat</strong> • Toplam Güç: <strong>${document.getElementById("tKw").textContent}</strong>
+        `);
+        updateGuide("RAPOR ÖZETİ", `${scenarios[activeSc].name} rapor özeti oluşturuldu`, `Aktif hat (${r.kesit} mm², ${r.cb}A) ve ${rows.length} hatlık cetvel özeti gösterildi.`, "Analiz Kutusu", "boxResult");
+        showSnack("Rapor özeti hazır");
+      });
+
+      document.getElementById("btnCos").addEventListener("click", () => {
+        openTab("sim");
+        const c = readCfg();
+        const r0 = calcLine(c);
+        const r1 = calcLine({ ...c, cosPhi: 0.98 });
+        if (!r0.valid || r0.outOfRange || r1.outOfRange) return;
+        setPanel(`
+          <strong style="color:var(--cyan);">cos φ Kompanzasyon (${c.cosPhi} → 0.98):</strong><br/>
+          • Akım: <strong>${r0.I.toFixed(2)} A → ${r1.I.toFixed(2)} A</strong> • Yıllık Kayıp: <strong>${r0.yearlyKwh.toFixed(0)} → ${r1.yearlyKwh.toFixed(0)} kWh</strong>
+        `);
+        updateGuide("KOMPANZASYON", `cos φ ${c.cosPhi} → 0.98 olunca akım ${r0.I.toFixed(2)}A → ${r1.I.toFixed(2)}A düştü`, "Reaktif akım azaldığı için hat ısınması ve yıllık kayıp düştü.", "Analiz Kutusu", "boxResult");
+        showSnack("Kompanzasyon hesaplandı");
+      });
+
+      document.getElementById("btnSc").addEventListener("click", () => {
+        openTab("sim");
+        const c = readCfg();
+        const r = calcLine(c);
+        if (!r.valid || r.outOfRange) return;
+        const kTh = c.mat === "cu" ? 115 : 76;
+        const sTh = (6000 * Math.sqrt(0.1)) / kTh;
+        const ok = r.kesit >= sTh;
+        setPanel(`
+          <strong style="color:var(--emerald);">Kısa Devre Termik Kontrolü (6 kA / 0.1s):</strong><br/>
+          • Min. Termik Kesit (S_th): <strong>${sTh.toFixed(2)} mm²</strong> • Seçilen Kesit: <strong>${r.kesit} mm²</strong> (${ok ? "Dayanıklı" : "Kesit büyütülmeli"})
+        `);
+        updateGuide("KISA DEVRE (I²t)", `6 kA / 0.1s için S_th = ${sTh.toFixed(2)} mm² bulundu`, `Seçilen ${r.kesit} mm² kesit ${ok ? "termik dayanımı karşılıyor" : "sınırın altında kalıyor"}.`, "Analiz Kutusu", "boxResult");
+        showSnack("Kısa devre kontrol edildi");
+      });
+
+      document.getElementById("btnSel").addEventListener("click", () => {
+        openTab("sim");
+        const c = readCfg();
+        const r = calcLine(c);
+        if (!r.valid || r.outOfRange) return;
+        setPanel(`
+          <strong style="color:#c4b5fd;">Sigorta &amp; Seçicilik Uyumu:</strong><br/>
+          • Hat Akımı (${r.I.toFixed(2)} A) ≤ Sigorta (<strong>${r.cb}A</strong>) ≤ İzinli Kapasite (${r.adjCap.toFixed(1)} A) sağlandı.
+        `);
+        updateGuide("SİGORTA UYUMU", `${r.cb}A sigorta akım ve kapasite aralığına oturdu`, "Devre normal yükte çalışır ve aşırı akımda kabloyu korur.", "Analiz Kutusu", "boxResult");
+        showSnack("Sigorta uyumu kontrol edildi");
+      });
+
+      // 6 Adımlı Tanıtım Sihirbazı
+      const tourSteps = [
+        { cat: "1. HOŞ GELDİNİZ — VOLTGRID STUDIO", title: "Bu Uygulama Ne İşe Yarar?", text: "VOLTGRID STUDIO, konut, atölye ve dış saha tesisatlarında güvenli kablo kesitini, sigortayı, gerilim düşümünü ve yıllık enerji kaybını hesaplayan etkileşimli bir mühendislik uygulamasıdır.", tab: "sim", card: null, target: "Genel Tanıtım" },
+        { cat: "2. SAHA SAHNESİ", title: "3 Gerçek Tesisat Senaryosu", text: "3+1 Daire, Trifaze Atölye ve 65m Hidrofor senaryolarından birini seçtiğinde sahne şeması, yük cetveli ve aktif hat birlikte güncellenir.", tab: "sim", card: "boxScene", target: "Tesisat Sahnesi" },
+        { cat: "3. PARAMETRE GİRİŞİ", title: "Güç, Mesafe, Döşeme ve Sıcaklık", text: "Buradaki değerleri değiştirdiğinde üstteki Kılavuz Bandı hangi parametrenin değiştiğini ve kesiti nasıl etkilediğini anlık olarak gösterir.", tab: "sim", card: "boxForm", target: "Parametre Formu" },
+        { cat: "4. KESİT BUTONLARI & SONUÇ", title: "Kesit Butonlarına Basarak Uygunluğu Gör", text: "1.5 mm² ile 95 mm² arasındaki kesit butonlarına tıklayarak o kesitin mevcut hatta UYGUN mu yoksa UYGUN DEĞİL mi olduğunu hemen görebilirsin.", tab: "sim", card: "boxResult", target: "Sonuç & Kesit Butonları" },
+        { cat: "5. ANALİZ ARAÇLARI", title: "Kompanzasyon, Kısa Devre ve Hat Özeti", text: "cos φ kompanzasyon, 6 kA kısa devre termik dayanımı (I²t) ve hat sonu gerilimi/direnci gibi verilerle tesisatı çok yönlü inceleyebilirsin.", tab: "sim", card: "boxTools", target: "Analiz Araçları" },
+        { cat: "6. YÜK CETVELİ", title: "Çoklu Hat Tablosu ve Satır Seçimi", text: "Cetveldeki satırlara tıklayarak forma yükleyebilir, yeni hat ekleyebilir veya senaryoyu sıfırlayabilirsin.", tab: "sim", card: "boxTable", target: "Yük Cetveli" }
+      ];
+
+      let tIdx = 0;
+
+      function renderTour() {
+        const st = tourSteps[tIdx];
+        openTab(st.tab);
+        document.getElementById("wSteps").innerHTML = tourSteps.map((_, i) => `<div class="w-step ${i <= tIdx ? "active" : ""}"></div>`).join("");
+        document.getElementById("wCounter").textContent = `ADIM ${tIdx + 1} / ${tourSteps.length}`;
+        document.getElementById("wCategory").textContent = st.cat;
+        document.getElementById("wHeading").textContent = st.title;
+        document.getElementById("wBody").textContent = st.text;
+        document.getElementById("wBack").disabled = tIdx === 0;
+        document.getElementById("wForward").textContent = tIdx === tourSteps.length - 1 ? "Bitir ✓" : "İleri →";
+
+        if (st.card) {
+          highlightCard(st.card);
+          const el = document.getElementById(st.card);
+          if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        updateGuide("SİHİRBAZ ADIMI", st.title, st.text, st.target, st.card);
+      }
+
+      document.getElementById("btnTour").addEventListener("click", () => {
+        tIdx = 0;
+        document.getElementById("wizardDrawer").classList.add("open");
+        renderTour();
+        showSnack("Tanıtım sihirbazı başlatıldı");
+      });
+
+      document.getElementById("wForward").addEventListener("click", () => {
+        if (tIdx < tourSteps.length - 1) {
+          tIdx += 1;
+          renderTour();
+        } else {
+          document.getElementById("wizardDrawer").classList.remove("open");
+          document.querySelectorAll(".card").forEach((c) => c.classList.remove("changed"));
+          showSnack("Tanıtım tamamlandı");
+        }
+      });
+
+      document.getElementById("wBack").addEventListener("click", () => {
+        if (tIdx > 0) {
+          tIdx -= 1;
+          renderTour();
+        }
+      });
+
+      document.getElementById("wExit").addEventListener("click", () => {
+        document.getElementById("wizardDrawer").classList.remove("open");
+        document.querySelectorAll(".card").forEach((c) => c.classList.remove("changed"));
+      });
+
+      // Başlat: Sihirbaz açık, ilk satır ve kesit analizi hazır
+      renderVisual(activeSc);
+      writeCfg(rows[selIdx]);
+      renderTable();
+      renderOutput(rows[selIdx], null, null);
+      setPanel(`
+        <strong style="color:var(--amber);">Aktif Hat Değerlendirmesi (${rows[selIdx].name}):</strong><br/>
+        • Önerilen en küçük uygun kesit <strong>${lastRes.kesit} mm²</strong> ve sigorta <strong>${lastRes.cb}A</strong> olarak seçildi.<br/>
+        • Alttaki <strong>1.5 mm² – 95 mm²</strong> kesit butonlarına basarak herhangi bir kesitin bu hat için uygun olup olmadığını test edebilirsin.
+      `);
+      renderTour();
+    })();
+  </script>
+</body>
+</html>
